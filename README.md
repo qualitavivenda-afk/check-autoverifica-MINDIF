@@ -1,4 +1,4 @@
-# Check list di autoverifica – Sopralluogo Commissione di controllo CTR Difesa
+# Check List - verifica requisiti Ministero della Difesa
 
 Verifica preventiva da eseguire prima dei controlli della Commissione (cadenza quindicinale). Riferimento: Capitolato Tecnico ed. 2025, servizio di catering completo.
 
