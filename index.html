@@ -67,12 +67,19 @@ details.sec>summary small{font-weight:600;color:var(--mut);white-space:nowrap}
 .btn.danger{border-color:var(--nc);color:var(--nc);background:transparent}
 .nclist li{margin-bottom:6px}
 .note{font-size:12px;color:var(--mut)}
+.dict{position:relative}
+.dict textarea,.dict input[type=text]{padding-right:44px}
+.mic{position:absolute;top:4px;right:4px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font-size:16px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.mic.rec{background:var(--nc);border-color:var(--nc);color:#fff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}70%{box-shadow:0 0 0 10px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
+.nomic .mic{display:none}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>Check List - verifica requisiti Ministero della Difesa</h1>
 <div class="sub">Verifica preventiva da eseguire prima dei controlli della Commissione (cadenza quindicinale). Riferimento: Capitolato Tecnico ed. 2025, servizio di catering completo.</div>
+<div class="note" id="dictinfo" style="margin:-6px 0 10px">Nei campi di testo tocca 🎤 per scrivere sotto dettatura; tocca ■ per terminare.</div>
 
 <div class="card hdr">
  <div><label class="f">Sito / Ente fruitore</label><input type="text" id="h-sito" placeholder="Es. nome del CTR"></div>
@@ -285,6 +292,41 @@ load();build();
 if(!ST.h.data){var d=new Date();document.getElementById('h-data').value=d.toISOString().slice(0,10)}
 paint();
 idbOpen(function(){idbAll(function(){renderAllPh()})});
+</script>
+<script>
+// ---- Dettatura vocale (Web Speech API) ----
+(function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ var fields=Array.prototype.slice.call(document.querySelectorAll('textarea[data-k],#h-sito,#h-comp,#h-pres'));
+ fields.forEach(function(f){
+  var w=document.createElement('div');w.className='dict';f.parentNode.insertBefore(w,f);w.appendChild(f);
+  var b=document.createElement('button');b.type='button';b.className='mic';b.title='Detta';b.setAttribute('aria-label','Detta il testo');b.setAttribute('aria-pressed','false');b.textContent='🎤';w.appendChild(b);
+ });
+ var info=document.getElementById('dictinfo');
+ if(!SR){document.body.classList.add('nomic');if(info)info.textContent='Dettatura non disponibile in questo browser: usa il microfono della tastiera del telefono.';return}
+ var rec=null,cur=null,btn=null,base='';
+ function msg(t){var m=document.getElementById('msg');if(m)m.textContent=t}
+ function stop(){if(rec){try{rec.stop()}catch(e){}}}
+ function reset(){if(btn){btn.classList.remove('rec');btn.setAttribute('aria-pressed','false');btn.textContent='🎤'}rec=null;cur=null;btn=null}
+ function put(t){
+  var s=base&&t?(/\s$/.test(base)?'':' '):'';
+  if(t&&(!base||/[.!?]\s*$/.test(base)))t=t.charAt(0).toUpperCase()+t.slice(1);
+  cur.value=base+s+t;cur.dispatchEvent(new Event('input',{bubbles:true}));
+ }
+ document.addEventListener('click',function(e){
+  var b=e.target.closest('.mic');if(!b)return;e.preventDefault();
+  var f=b.parentNode.querySelector('textarea,input');
+  if(rec&&cur===f){stop();return}
+  if(rec){var o=rec;o.onresult=o.onend=o.onerror=null;try{o.abort()}catch(x){}reset()}
+  var me=rec=new SR();rec.lang='it-IT';rec.continuous=true;rec.interimResults=true;
+  cur=f;btn=b;base=f.value;var fin='';
+  b.classList.add('rec');b.setAttribute('aria-pressed','true');b.textContent='■';msg('Dettatura attiva: parla, poi tocca ■ per terminare.');
+  rec.onresult=function(ev){if(rec!==me)return;var tmp='';for(var i=ev.resultIndex;i<ev.results.length;i++){var r=ev.results[i];if(r.isFinal)fin+=(fin?' ':'')+r[0].transcript.trim();else tmp+=r[0].transcript}put((fin+(tmp?' '+tmp.trim():'')).trim())};
+  rec.onerror=function(ev){msg(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Accesso al microfono negato: consentilo nelle impostazioni del browser.':ev.error==='no-speech'?'Nessuna voce rilevata.':'Dettatura interrotta ('+ev.error+').')};
+  rec.onend=function(){if(rec!==me)return;if(cur){put(fin.trim())}reset();var m=document.getElementById('msg');if(m&&/^Dettatura attiva/.test(m.textContent))m.textContent='Dettatura terminata.'};
+  try{rec.start()}catch(x){msg('Impossibile avviare la dettatura.');reset()}
+ });
+})();
 </script>
 </body>
 </html>
