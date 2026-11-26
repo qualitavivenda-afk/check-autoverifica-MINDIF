@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check list autoverifica sopralluogo CTR Difesa</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#e3e6eb;--ok:#18794e;--okbg:#e6f5ed;--nc:#b42318;--ncbg:#fdecea;--na:#475467;--nabg:#eceff3;--acc:#1f4e8c;--flag:#b54708;--flagbg:#fff4e5}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1a2029;--ink:#e8ecf2;--mut:#98a2b3;--line:#2b3340;--ok:#5fd39a;--okbg:#14301f;--nc:#ff8a80;--ncbg:#3a1a18;--na:#aab3c0;--nabg:#262d38;--acc:#7fb0f0;--flag:#ffb454;--flagbg:#3a2a12}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.hdr{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label.f{display:block;font-size:12px;color:var(--mut)}
+input[type=text],input[type=date],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{resize:vertical;min-height:54px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.prog{height:10px;border-radius:6px;background:var(--nabg);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px}
+.pill{padding:3px 10px;border-radius:99px;font-weight:600}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-nc{background:var(--ncbg);color:var(--nc)}.p-na{background:var(--nabg);color:var(--na)}.p-td{background:var(--nabg);color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{font:inherit;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px;font-size:13px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.sec>summary{cursor:pointer;padding:12px 14px;font-weight:700;display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary small{font-weight:600;color:var(--mut);white-space:nowrap}
+.item{border-top:1px solid var(--line);padding:12px 14px}
+.item.flag{border-left:4px solid var(--flag)}
+.item.s-ok{background:linear-gradient(90deg,var(--okbg),transparent 40%)}
+.item.s-nc{background:linear-gradient(90deg,var(--ncbg),transparent 40%)}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.txt{flex:1 1 360px}
+.id{font-weight:700;color:var(--acc);margin-right:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:12px;color:var(--mut)}
+.meta span{background:var(--nabg);border-radius:6px;padding:2px 7px}
+.fl{background:var(--flagbg)!important;color:var(--flag)!important;font-weight:600}
+.seg{display:flex;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px}
+.seg button.ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.seg button.nc.on{background:var(--nc);color:#fff;border-color:var(--nc)}
+.seg button.na.on{background:var(--na);color:#fff;border-color:var(--na)}
+.extra{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+@media(max-width:620px){.extra{grid-template-columns:1fr}}
+.hide{display:none!important}
+.ph{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.phb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.phb label{cursor:pointer;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px}
+.phb .cnt{font-size:12px;color:var(--mut)}
+.grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{position:relative;width:96px;height:96px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;cursor:zoom-in;display:block}
+.th .x{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:15px;line-height:1;padding:0}
+.th .tm{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;text-align:center;padding:1px 0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+#lb img{max-width:100%;max-height:82vh;border-radius:8px}
+#lb button{background:#fff;color:#111;border:0;border-radius:8px;padding:8px 18px;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+.btn.sec2{background:transparent;color:var(--acc)}
+.btn.danger{border-color:var(--nc);color:var(--nc);background:transparent}
+.nclist li{margin-bottom:6px}
+.note{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Check list di autoverifica – Sopralluogo Commissione di controllo</h1>
+<div class="sub">Verifica preventiva da eseguire prima dei controlli della Commissione (cadenza quindicinale). Riferimento: Capitolato Tecnico ed. 2025, servizio di catering completo.</div>
+
+<div class="card hdr">
+ <div><label class="f">Sito / Ente fruitore</label><input type="text" id="h-sito" placeholder="Es. nome del CTR"></div>
+ <div><label class="f">Data verifica</label><input type="date" id="h-data"></div>
+ <div><label class="f">Compilatore</label><input type="text" id="h-comp" placeholder="Nome e ruolo"></div>
+ <div><label class="f">Presenti</label><input type="text" id="h-pres" placeholder="Referente di sito, ecc."></div>
+</div>
+
+<div class="bar">
+ <div class="prog" id="prog"></div>
+ <div class="stats" id="stats"></div>
+ <div class="filters" id="filters"></div>
+</div>
+
+<div id="sections"></div>
+
+<div class="card" id="summary">
+ <strong>Riepilogo e non conformità</strong>
+ <div id="sumtxt" class="note" style="margin-top:6px"></div>
+ <ol class="nclist" id="nclist"></ol>
+ <div class="row">
+  <button class="btn" id="copy">Copia riepilogo</button>
+  <button class="btn danger" id="reset">Azzera compilazione</button>
+ </div>
+ <div class="note" id="msg" style="margin-top:6px"></div>
+ <div class="note" style="margin-top:6px">La compilazione e le foto restano salvate solo in questo browser; le foto non sono incluse nel riepilogo copiato (solo il numero). Per conservarla o inviarla, usa «Copia riepilogo». Le non conformità vanno gestite con il Modulo RAC.</div>
+</div>
+</div>
+
+<script>
+var R={sv:"Responsabile del servizio",au:"Referente autocontrollo",sl:"Referente sicurezza lavoro",nu:"Referente nutrizionale",sa:"Referente sicurezza alimentare",ca:"Capo area",uq:"Ufficio Qualità"};
+var G="giornaliera",S="settimanale",M="mensile",T="trimestrale",Q="quindicinale",V="a ogni variazione",A="annuale";
+// id, testo, riferimento, frequenza, evidenza, responsabile, flag(nota dal verbale), na-possibile
+var DATA=[
+{t:"1. Informazioni generali e assetto organizzativo",i:[
+["1.1","Referenti della ditta (servizio, nutrizionale, autocontrollo, sicurezza lavoro, referente unico di mensa) nominati e comunicati all'Ente; nominativi aggiornati.","Info generali; punto 3.2",V,"Lettera di nomina / comunicazione all'Ente",R.sv],
+["1.2","Ultimo verbale della Commissione di controllo disponibile; rilievi precedenti chiusi o in lavorazione (verifiche a cadenza quindicinale).","Info generali",Q,"Copia ultimo verbale della Commissione",R.sv],
+["1.3","Personale presente al pranzo corrisponde a quello previsto dal CT (numero e qualifiche); eventuali scostamenti giustificati e comunicati.","Assetto organizzativo; punti 4.1-4.3",G,"Foglio presenze / turni","Responsabile del servizio","Se la composizione effettiva (es. cuochi/addetti) differisce da quella del CT, documentarne il motivo e comunicarla."],
+["1.4","Pasti prenotati e distribuiti coerenti con le prenotazioni; distribuzione nei 3 turni entro gli orari del Capitolato.","Assetto organizzativo",G,"Registro prenotazioni / presenze",R.sv]]},
+{t:"2. Controllo della documentazione",i:[
+["2.1","Piano di sanificazione (incluso nel Piano di autocontrollo) vigente, con almeno 6 operazioni annue di derattizzazione e disinfestazione.","Punto 2.1",A,"Piano di autocontrollo, sezione sanificazione",R.au],
+["2.2","Piano di Qualità consegnato all'Ente e revisione vigente; verificare la data dell'ultima revisione e se serve un aggiornamento.","Punto 2.2",A,"Piano di Qualità + ricevuta di consegna",R.uq,"Controllare che la revisione in vigore sia adeguata al contratto in corso."],
+["2.3","Piano di autocontrollo/HACCP emesso, validato dall'A.D. e aggiornato sulle modifiche del servizio.","Punto 2.3",A,"Piano di autocontrollo con data revisione",R.au],
+["2.4","DUVRI emesso congiuntamente con l'Ente e vigente.","Punto 2.4",V,"DUVRI firmato",R.sl],
+["2.5","Verbale di consegna e inventario di locali, materiali e attrezzature; verifica almeno trimestrale dello stato di conservazione e funzionalità eseguita.","Punto 2.5",T,"Verbale di consegna + verbali di verifica trimestrale",R.sv,"Verificare che la verifica trimestrale sia stata eseguita e registrata, senza scadenze mancate."]]},
+{t:"3. Agenti preposti e personale",i:[
+["3.1","Rappresentante dell'A.D. (e sostituto) e Commissione di controllo mensa nominati.","Punto 3.1",V,"Atti di nomina dell'Ente",R.sv],
+["3.2","Elenco del personale qualificato con dati richiesti (mansione, qualifica, matricola, INPS/INAIL), Scheda professionale, estratto Libro Unico e UNILAV aggiornati consegnati all'Ente.","Punto 3.3",V,"Elenco personale + LUL + UNILAV + ricevuta di consegna",R.sv],
+["3.3","Personale formato su igiene alimenti, Piano di autocontrollo, prevenzione infortuni e uso in sicurezza di macchinari e attrezzature; attestati consegnati all'Ente e archiviati (anche per nuovi assunti e sostituzioni).","Punti 3.4-3.5",A,"Attestati e schede dei corsi per ogni addetto",R.sa],
+["3.5","Riassorbimento del personale del precedente gestore rispettato (impegno 100%).","Punto 3.3; criterio D",V,"Elenco personale riassorbito",R.sv]]},
+{t:"4. Esecuzione del servizio",i:[
+["4.1","Personale con divisa per mansione, DPI dove previsti, cuffia e abiti da lavoro in ordine e puliti.","Punto 4.1",G,"Controllo visivo; consegna DPI firmata",R.ca],
+["4.2","Indumenti per preparazione e distribuzione dei pasti diversi per foggia e colore da quelli per pulizia e manutenzione.","Punto 4.2",G,"Controllo visivo",R.ca],
+["4.5","Comportamento del personale corretto e cortese verso l'utenza.","Punto 4.3",G,"Osservazione; registro reclami",R.ca],
+["12.1","Personale in distribuzione aumentato negli EDRC con più di 300 utenti a pranzo (se applicabile).","Criterio A","a evento","Turni di distribuzione",R.sv,"",true],
+["4.6","Servizio a tavola eseguito come da contratto e capitolato (solo se previsto).","Punto 4.5",G,"Capitolato tecnico",R.sv,"",true]]},
+{t:"5. Generi alimentari, menù, grammature, tracciabilità",i:[
+["5.1","Generi alimentari approvvigionati, trasportati, immagazzinati e movimentati nel rispetto di normativa, contratto e offerta tecnica; derrate a lunga conservazione in ambienti asciutti ed esclusivi.","Punto 5.1",G,"Bolle di consegna, controllo magazzino",R.sa],
+["5.2","Tracciabilità: etichette e lotti dei prodotti rintracciabili in ingresso e in uso.","Sezione 5 (tracciabilità)",G,"Bolle, etichette conservate, registro lotti",R.au],
+["5.3","Menù esposto in bacheca ben visibile nel locale mensa con primi, secondi, contorni e frutta di stagione.","Punto 5.2",G,"Controllo visivo",R.ca],
+["5.4","Menù con apporto calorico e nutrizionale per pietanza (CT ed. 2025); diete speciali autorizzate gestite con preparazione prima degli altri pasti, pulizia e sanificazione di attrezzature.","Punto 5.3",G,"Menù, scheda dieta, procedura nel Piano di autocontrollo",R.nu],
+["5.5","Vitto per personale ricoverato secondo il Prontuario dietetico (solo se previsto).","Punto 5.4",V,"Prontuario dietetico",R.nu,"",true],
+["5.7","Veicolazione pasti con mezzi a basso impatto e scheda mezzi consegnata (solo se previsto).","Punti 5.6-5.7",V,"Scheda mezzi",R.sv,"",true],
+["5.8","Menù (fissi e integrativi) e grammature rispettati rispetto agli allegati del Capitolato e all'Offerta tecnica.","Punto 5.8",G,"Pesatura a campione; scheda grammature",R.nu],
+["5.9","Composizione e confezionamento dei sacchetti viveri conforme (solo se richiesti dal CT).","Punto 5.9",V,"Distinta sacchetto viveri; evidenza di richiesta/non richiesta",R.sv,"Verificare se il confezionamento è richiesto dal CT e conservare evidenza della richiesta o della non richiesta."],
+["5.10","Registro reclami e suggerimenti istituito e aggiornato.","Punto 5.10",M,"Registro reclami",R.sv],
+["5.11","Razioni medie e pesanti preparate come da contratto .","Punto 5.11",G,"Elenco prenotati; grammature razioni",R.nu],
+["5.12","Integrazioni per ricorrenze fornite con preavviso di 48 ore.","Punto 5.12","a evento","Richieste del Comando e registrazione",R.sv]]},
+{t:"6. Manipolazione, cottura e conservazione",i:[
+["6.1","Carni, pesce, salumi, formaggi, ortofrutta e prodotti non confezionati in strutture frigorifere distinte e sigillate, funzionanti, con temperature registrate.","Punto 6.1",G,"Registro temperature frigo e celle",R.sa],
+["6.4","Linee di lavorazione organizzate per evitare contaminazioni crociate (verdure e carni/pesce in momenti diversi, sanificazione tra le fasi); stesso personale non impegnato in operazioni diverse in contemporanea; utensili dedicati o puliti prima del riuso.","Punto 6.4",G,"Osservazione; utensili differenziati",R.sa]]},
+{t:"7. Pulizia, igiene, disinfestazione e derattizzazione",i:[
+["7.2","Pulizia e igiene del materiale (vasellame, posate, vetrerie) costante.","Punto 7.2",G,"Controllo visivo",R.ca],
+["7.3","Pulizie giornaliere, settimanali e mensili eseguite con la cadenza del Capitolato (locali, servizi igienici, superfici, macchinari, celle, tavoli e sedie sala mensa tra i turni).","Punto 7.3",G,"Registro pulizie firmato",R.ca],
+["7.4","Detergenti con Ecolabel o ISO 14024 tipo 1.","Punto 7.4",V,"Schede tecniche / etichette",R.sa],
+["7.5","Prodotti di carta con Ecolabel UE o ISO 14024.","Punto 7.5",V,"Schede tecniche / certificazioni",R.sa],
+["7.7","Detersivi, strofinacci e attrezzi di pulizia assenti dalle zone di manipolazione e distribuzione; conservati in armadi chiusi in locale dedicato.","Punto 7.8",G,"Controllo visivo",R.ca],
+["7.8","Rifiuti raccolti e differenziati secondo normativa e regole comunali; contenitori idonei; asporto a carico dell'A.D.","Punto 7.9",G,"Controllo visivo; accordi con A.D.",R.ca],
+["7.9","Almeno 6 interventi annui di derattizzazione/disinfestazione (da offerta tecnica: 12) con azienda certificata UNI EN 16636:2015, incluse le pertinenze esterne entro 5 m.","Punto 7.10; criteri B-C",M,"Rapporti di intervento",R.au,"Con 12 interventi annui pianificare gli interventi a cadenza circa mensile e verificare la data dell'ultimo."]]},
+{t:"8. Campionatura giornaliera",i:[
+["8.1","Campione di ogni pietanza in distribuzione, almeno 150 g, in sacchetti/contenitori sterili cartellinati; nessuna lacuna nella campionatura giornaliera.","Punto 8.9",G,"Campioni presenti per ogni pasto",R.sa],
+["8.2","Cartellino con data, luogo del prelievo, nominativo e firma dell'Addetto al controllo A.D. e di un rappresentante della ditta.","Punto 8.9",G,"Cartellini compilati e firmati",R.sa],
+["8.3","Campioni conservati a temperatura non superiore a 4 °C per 72 ore.","Punto 8.9",G,"Registro temperatura cella campioni; termometro tarato",R.sa,"Verificare che la temperatura rilevata sia ≤ 4 °C e riportata in modo chiaro nel registro (es. 0-4 °C)."],
+["8.4","Cella o frigo campioni autonomo e isolato.","Punto 8.9",G,"Registro campionature; controllo visivo",R.sa]]},
+{t:"9. Verifica materiali e attrezzature",i:[
+["9.1","Elenco di impianti, macchinari e attrezzature di proprietà della ditta prodotto, visto dal Rappresentante A.D. e tenuto separato dai beni in consegna.","Punto 9.1",V,"Elenco attrezzature ditta firmato",R.sv,"Verificare che l'elenco esista, sia aggiornato e consegnato all'Ente."],
+["9.2","Sistema di rilevazione customer satisfaction attivo (totem sopra i 200 pasti; App con QR-code anonimo sotto i 200) con domande su pulizia, confezionamento, quantità, cortesia e 5 livelli di gradimento; informazioni trasmesse all'addetto al controllo.","Punto 9.1; Annesso 5",M,"QR-code esposto, report periodico all'addetto",R.uq],
+["9.3","Nessun danno a beni immobili o mobili dell'A.D.; eventuali danni segnalati.","Punto 9.2",G,"Controllo visivo; segnalazioni",R.sv],
+["9.4","Manutenzione ordinaria delle attrezzature in uso eseguita; nessuna attrezzatura in attesa di manutenzione ordinaria o straordinaria.","Punto 9.3",M,"Registro manutenzioni; rapporti di intervento",R.sv]]},
+{t:"10. Presenza di allergeni",i:[
+["10.1","Menù con indicazione degli allergeni per ogni pietanza.","Punto 10.1",G,"Menù esposto",R.nu],
+["10.2","Registro allergeni e cartelli ben visibili ai commensali.","Punto 10.1",G,"Registro e cartelli; coerenza con ricette e schede prodotto",R.nu],
+["10.3","Allergeni coerenti con le schede tecniche dei prodotti effettivamente in uso (incluse diete speciali).","Punto 10.1",M,"Schede tecniche prodotti; scheda dieta",R.nu]]},
+{t:"11. Misure di attenuazione dell'acrilammide",i:[
+["11.1","HACCP con procedure di riduzione del rischio acrilammide.","Punto 11.1",A,"Capitolo nel Piano di autocontrollo",R.au],
+["11.2","Personale formato sull'acrilammide (argomento nei corsi di Igiene degli Alimenti).","Punto 11.2",A,"Programma corso e attestati",R.sa],
+["11.3","Campionature degli alimenti interessati secondo le disposizioni del Regolamento UE (fritture); se non eseguite, motivazione documentata (es. assenza di fritture).","Punto 11.3",A,"Piano di campionamento o dichiarazione motivata",R.au,"Se non si eseguono campionature specifiche, definire e documentare la posizione (applicabilità o piano di campionamento)."],
+["11.4","Acquisto da ditte con procedure di riduzione acrilammide (gestione mista).","Punto 11.4",V,"Capitolato / contratto",R.sv,"",true]]},
+];
+var KEY="chk-ctr-difesa-v1",ST={h:{},it:{}},filter="all";
+function load(){try{var s=localStorage.getItem(KEY);if(s)ST=JSON.parse(s)}catch(e){}ST.h=ST.h||{};ST.it=ST.it||{}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function all(){var a=[];DATA.forEach(function(s,si){s.i.forEach(function(x,k){a.push({n:(si+1)+'.'+(k+1),id:x[0],t:x[1],ref:x[2],fr:x[3],ev:x[4],rs:x[5],fl:x[6]||"",na:!!x[7],sec:s.t})})});return a}
+var ITEMS=all();
+function build(){
+ var h="";
+ DATA.forEach(function(s,si){
+  h+='<details class="sec" open data-s="'+si+'"><summary><span>'+esc(s.t)+'</span><small id="sc'+si+'"></small></summary>';
+  s.i.forEach(function(x,k){
+   var id=x[0],fl=x[6]||"",num=(si+1)+'.'+(k+1);
+   h+='<div class="item'+(fl?' flag':'')+'" id="i'+id.replace('.','_')+'" data-id="'+id+'">'+
+   '<div class="top"><div class="txt"><span class="id">'+num+'</span>'+esc(x[1])+
+   '<div class="meta"><span>Evidenza: '+esc(x[4])+'</span>'+(fl?'<span class="fl">Punto di attenzione – '+esc(fl)+'</span>':'')+'</div></div>'+
+   '<div class="seg"><button class="ok" data-v="ok">Conforme</button><button class="nc" data-v="nc">Non conf.</button>'+(x[7]?'<button class="na" data-v="na">N.A.</button>':'<button class="na" data-v="na">N.A.</button>')+'</div></div>'+
+   '<div class="extra"><div><label class="f">Note / evidenza riscontrata</label><textarea data-k="note"></textarea></div>'+
+   '<div class="ncf"><label class="f">Azione correttiva e scadenza</label><textarea data-k="az" placeholder="Obbligatoria per le non conformità"></textarea></div></div>'+
+   '<div class="ph"><div class="phb"><label>\ud83d\udcf7 Scatta foto<input type="file" accept="image/*" capture="environment" multiple hidden></label><label>Da galleria<input type="file" accept="image/*" multiple hidden></label><span class="cnt"></span></div><div class="grid"></div></div></div>';
+  });
+  h+='</details>';
+ });
+ document.getElementById('sections').innerHTML=h;
+ document.getElementById('filters').innerHTML=[["all","Tutte"],["td","Da compilare"],["nc","Non conformi"],["fl","Punti di attenzione"]].map(function(f){return '<button class="chip" data-f="'+f[0]+'">'+f[1]+'</button>'}).join('');
+}
+function get(id){return ST.it[id]||(ST.it[id]={v:"",note:"",az:""})}
+function paint(){
+ var c={ok:0,nc:0,na:0,td:0};
+ ITEMS.forEach(function(x){
+  var s=get(x.id),el=document.getElementById('i'+x.id.replace('.','_'));
+  c[s.v||'td']++;
+  el.classList.toggle('s-ok',s.v==='ok');el.classList.toggle('s-nc',s.v==='nc');
+  el.querySelectorAll('.seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===s.v)});
+  var ta=el.querySelectorAll('textarea');if(document.activeElement!==ta[0])ta[0].value=s.note;if(document.activeElement!==ta[1])ta[1].value=s.az;
+  el.querySelector('.ncf').classList.toggle('hide',s.v!=='nc');
+  var show=filter==='all'||(filter==='td'&&!s.v)||(filter==='nc'&&s.v==='nc')||(filter==='fl'&&x.fl);
+  el.classList.toggle('hide',!show);
+ });
+ DATA.forEach(function(s,si){
+  var tot=s.i.length,d=s.i.filter(function(x){return get(x[0]).v}).length;
+  document.getElementById('sc'+si).textContent=d+'/'+tot;
+ });
+ var tot=ITEMS.length;
+ document.getElementById('prog').innerHTML='<i style="width:'+c.ok/tot*100+'%;background:var(--ok)"></i><i style="width:'+c.nc/tot*100+'%;background:var(--nc)"></i><i style="width:'+c.na/tot*100+'%;background:var(--na)"></i>';
+ var ap=c.ok+c.nc,pct=ap?Math.round(c.ok/ap*100):null;
+ document.getElementById('stats').innerHTML='<span class="pill p-ok">Conformi '+c.ok+'</span><span class="pill p-nc">Non conformi '+c.nc+'</span><span class="pill p-na">N.A. '+c.na+'</span><span class="pill p-td">Da compilare '+c.td+'</span><span class="pill p-td">Conformità: '+(pct===null?'–':pct+'%')+'</span><span class="pill p-td" id="phtot">Foto: '+phTot()+'</span>';
+ document.querySelectorAll('.chip').forEach(function(b){b.classList.toggle('on',b.dataset.f===filter)});
+ var ncs=ITEMS.filter(function(x){return get(x.id).v==='nc'});
+ document.getElementById('nclist').innerHTML=ncs.map(function(x){var s=get(x.id);return '<li><b>'+x.n+'</b> '+esc(x.t)+(s.note?'<br><span class="note">Riscontro: '+esc(s.note)+'</span>':'')+'<br><span class="note">Foto: '+((PH[x.id]||[]).length)+'</span><br><span class="note">Azione: '+(s.az?esc(s.az):'<b style="color:var(--nc)">da definire</b>')+'</span></li>'}).join('');
+ document.getElementById('sumtxt').textContent=ncs.length?'Non conformità aperte: '+ncs.length+'. Apri un Modulo RAC per ciascuna.':'Nessuna non conformità segnalata.';
+}
+function summaryText(){
+ var H=ST.h,L=[];
+ L.push('CHECK LIST AUTOVERIFICA – '+(H.sito||'CTR')+' – '+(H.data||'data n.d.'));
+ L.push('Compilatore: '+(H.comp||'n.d.')+(H.pres?' | Presenti: '+H.pres:''));
+ var c={ok:0,nc:0,na:0,td:0};ITEMS.forEach(function(x){c[get(x.id).v||'td']++});
+ L.push('Foto acquisite: '+phTot());L.push('Conformi '+c.ok+', non conformi '+c.nc+', N.A. '+c.na+', da compilare '+c.td);
+ var n=ITEMS.filter(function(x){return get(x.id).v==='nc'});
+ if(n.length){L.push('');L.push('NON CONFORMITÀ:');n.forEach(function(x){var s=get(x.id);L.push('- '+x.n+' '+x.t+(s.note?' | Riscontro: '+s.note:'')+' | Foto allegate: '+((PH[x.id]||[]).length)+' | Azione: '+(s.az||'da definire'))})}
+ return L.join('\n');
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){var id=b.closest('.item').dataset.id,s=get(id);s.v=s.v===b.dataset.v?'':b.dataset.v;save();paint();}
+ else if(b.dataset.f){filter=b.dataset.f;paint();}
+ else if(b.id==='copy'){var t=summaryText(),m=document.getElementById('msg');
+  try{navigator.clipboard.writeText(t).then(function(){m.textContent='Riepilogo copiato.'},function(){m.textContent='Copia non riuscita: selezionare il testo qui sotto.';showTxt(t)})}catch(x){m.textContent='Copia non disponibile: selezionare il testo qui sotto.';showTxt(t)}}
+ else if(b.id==='reset'){
+  if(b.dataset.arm){ST={h:ST.h,it:{}};save();PH={};idbClear();renderAllPh();b.textContent='Azzera compilazione';delete b.dataset.arm;paint();}
+  else{b.dataset.arm='1';b.textContent='Conferma: cancella tutte le risposte';setTimeout(function(){delete b.dataset.arm;b.textContent='Azzera compilazione'},4000)}}
+});
+function showTxt(t){var m=document.getElementById('msg');var ta=document.getElementById('fallback');if(!ta){ta=document.createElement('textarea');ta.id='fallback';ta.style.minHeight='140px';m.after(ta)}ta.value=t;ta.select()}
+document.addEventListener('input',function(e){
+ var t=e.target;
+ if(t.dataset.k){var id=t.closest('.item').dataset.id;get(id)[t.dataset.k]=t.value;save();paintLight()}
+ else if(t.id&&t.id.indexOf('h-')===0){ST.h[t.id.slice(2)]=t.value;save()}
+});
+function paintLight(){var ncs=ITEMS.filter(function(x){return get(x.id).v==='nc'});document.getElementById('nclist').innerHTML=ncs.map(function(x){var s=get(x.id);return '<li><b>'+x.n+'</b> '+esc(x.t)+(s.note?'<br><span class="note">Riscontro: '+esc(s.note)+'</span>':'')+'<br><span class="note">Foto: '+((PH[x.id]||[]).length)+'</span><br><span class="note">Azione: '+(s.az?esc(s.az):'<b style="color:var(--nc)">da definire</b>')+'</span></li>'}).join('')}
+
+// ---- Foto (evidenze oggettive) ----
+var DB=null,PH={};
+function idbOpen(cb){try{var r=indexedDB.open('chk-ctr-photos',1);r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'key'})};r.onsuccess=function(){DB=r.result;cb()};r.onerror=function(){cb()}}catch(e){cb()}}
+function idbAll(cb){if(!DB)return cb();try{var q=DB.transaction('p').objectStore('p').getAll();q.onsuccess=function(){(q.result||[]).forEach(function(p){(PH[p.item]=PH[p.item]||[]).push(p)});cb()};q.onerror=function(){cb()}}catch(e){cb()}}
+function idbPut(p){if(!DB)return;try{DB.transaction('p','readwrite').objectStore('p').put(p)}catch(e){}}
+function idbDel(k){if(!DB)return;try{DB.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}}
+function idbClear(){if(!DB)return;try{DB.transaction('p','readwrite').objectStore('p').clear()}catch(e){}}
+function shrink(file,cb){
+ var fr=new FileReader();
+ fr.onload=function(){var im=new Image();im.onload=function(){var m=1280,w=im.width,h=im.height,k=Math.min(1,m/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',0.8))};im.onerror=function(){cb(null)};im.src=fr.result};
+ fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+function fmt(ts){var d=new Date(ts);function z(n){return(n<10?'0':'')+n}return z(d.getDate())+'/'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes())}
+function renderPh(id){
+ var el=document.getElementById('i'+id.replace('.','_')),L=(PH[id]||[]).slice().sort(function(a,b){return a.ts-b.ts});
+ el.querySelector('.cnt').textContent=L.length?L.length+(L.length===1?' foto':' foto'):'Nessuna foto';
+ el.querySelector('.grid').innerHTML=L.map(function(p){return '<div class="th"><img src="'+p.data+'" data-k="'+p.key+'" alt="Evidenza '+id+'"><button class="x" data-del="'+p.key+'" aria-label="Elimina foto">×</button><div class="tm">'+fmt(p.ts)+'</div></div>'}).join('');
+}
+function renderAllPh(){ITEMS.forEach(function(x){renderPh(x.id)});updPhTot()}
+function phTot(){var n=0;for(var k in PH)n+=PH[k].length;return n}
+function updPhTot(){var e=document.getElementById('phtot');if(e)e.textContent='Foto: '+phTot()}
+function addFiles(id,files){
+ var arr=Array.prototype.slice.call(files),msg=document.getElementById('msg');
+ (function next(){var f=arr.shift();if(!f){renderPh(id);updPhTot();return}
+  shrink(f,function(d){if(d){var ts=Date.now();var p={key:id+'_'+ts+'_'+Math.floor(Math.random()*1e5),item:id,data:d,ts:ts};(PH[id]=PH[id]||[]).push(p);idbPut(p)}renderPh(id);next()})})();
+}
+document.addEventListener('change',function(e){var t=e.target;if(t.type==='file'&&t.files&&t.files.length){addFiles(t.closest('.item').dataset.id,t.files);t.value=''}});
+document.addEventListener('click',function(e){
+ var x=e.target.closest('button[data-del]');
+ if(x){var k=x.dataset.del,id=k.split('_')[0];PH[id]=(PH[id]||[]).filter(function(p){return p.key!==k});idbDel(k);renderPh(id);updPhTot();return}
+ var im=e.target.closest('.th img');
+ if(im){var lb=document.createElement('div');lb.id='lb';lb.innerHTML='<img src="'+im.src+'" alt="Evidenza"><button>Chiudi</button>';lb.onclick=function(){lb.remove()};document.body.appendChild(lb)}
+});
+
+load();build();
+['sito','data','comp','pres'].forEach(function(k){var el=document.getElementById('h-'+k);if(ST.h[k]!==undefined)el.value=ST.h[k]});
+if(!ST.h.data){var d=new Date();document.getElementById('h-data').value=d.toISOString().slice(0,10)}
+paint();
+idbOpen(function(){idbAll(function(){renderAllPh()})});
+</script>
+</body>
+</html>
