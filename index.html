@@ -115,6 +115,12 @@ details.sec>summary small{font-weight:600;color:var(--mut);white-space:nowrap}
 
 <div id="sections"></div>
 
+<div class="card" id="noteagg">
+ <strong>Note aggiuntive</strong>
+ <div class="note" style="margin:2px 0 6px">Osservazioni, suggerimenti o situazioni non riconducibili alle voci della check list. Non concorrono al calcolo di conformità e non conformità.</div>
+ <textarea id="h-noteagg" rows="4" placeholder="Scrivi o detta le note aggiuntive"></textarea>
+</div>
+
 <div class="card" id="summary">
  <strong>Riepilogo e non conformità</strong>
  <div id="sumtxt" class="note" style="margin-top:6px"></div>
@@ -253,6 +259,7 @@ function summaryText(){
  L.push('Foto acquisite: '+phTot());L.push('Conformi '+c.ok+', non conformi '+c.nc+', N.A. '+c.na+', da compilare '+c.td);
  var n=ITEMS.filter(function(x){return get(x.id).v==='nc'});
  if(n.length){L.push('');L.push('NON CONFORMITÀ:');n.forEach(function(x){var s=get(x.id);L.push('- '+x.n+' '+x.t+(s.note?' | Riscontro: '+s.note:'')+' | Foto allegate: '+((PH[x.id]||[]).length)+' | Azione: '+(s.az||'da definire'))})}
+ if(H.noteagg){L.push('');L.push('NOTE AGGIUNTIVE:');L.push(H.noteagg)}
  return L.join('\n');
 }
 document.addEventListener('click',function(e){
@@ -262,7 +269,7 @@ document.addEventListener('click',function(e){
  else if(b.id==='copy'){var t=summaryText(),m=document.getElementById('msg');
   try{navigator.clipboard.writeText(t).then(function(){m.textContent='Riepilogo copiato.'},function(){m.textContent='Copia non riuscita: selezionare il testo qui sotto.';showTxt(t)})}catch(x){m.textContent='Copia non disponibile: selezionare il testo qui sotto.';showTxt(t)}}
  else if(b.id==='reset'){
-  if(b.dataset.arm){ST={h:ST.h,it:{}};save();PH={};idbClear();renderAllPh();b.textContent='Azzera compilazione';delete b.dataset.arm;paint();}
+  if(b.dataset.arm){delete ST.h.noteagg;document.getElementById('h-noteagg').value='';ST={h:ST.h,it:{}};save();PH={};idbClear();renderAllPh();b.textContent='Azzera compilazione';delete b.dataset.arm;paint();}
   else{b.dataset.arm='1';b.textContent='Conferma: cancella tutte le risposte';setTimeout(function(){delete b.dataset.arm;b.textContent='Azzera compilazione'},4000)}}
 });
 function showTxt(t){var m=document.getElementById('msg');var ta=document.getElementById('fallback');if(!ta){ta=document.createElement('textarea');ta.id='fallback';ta.style.minHeight='140px';m.after(ta)}ta.value=t;ta.select()}
@@ -308,7 +315,7 @@ document.addEventListener('click',function(e){
 });
 
 load();build();
-['sito','data','comp','pres'].forEach(function(k){var el=document.getElementById('h-'+k);if(ST.h[k]!==undefined)el.value=ST.h[k]});
+['sito','data','comp','pres','noteagg'].forEach(function(k){var el=document.getElementById('h-'+k);if(ST.h[k]!==undefined)el.value=ST.h[k]});
 if(!ST.h.data){var d=new Date();document.getElementById('h-data').value=d.toISOString().slice(0,10)}
 paint();
 idbOpen(function(){idbAll(function(){renderAllPh()})});
@@ -319,7 +326,7 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  var MIC='🎤',STOP='■';
- Array.prototype.slice.call(document.querySelectorAll('textarea[data-k],#h-sito,#h-comp,#h-pres')).forEach(function(f){
+ Array.prototype.slice.call(document.querySelectorAll('textarea[data-k],#h-sito,#h-comp,#h-pres,#h-noteagg')).forEach(function(f){
   var w=document.createElement('div');w.className='dict';f.parentNode.insertBefore(w,f);w.appendChild(f);
   var b=document.createElement('button');b.type='button';b.className='mic';b.title='Detta';b.setAttribute('aria-label','Detta il testo');b.setAttribute('aria-pressed','false');b.textContent=MIC;w.appendChild(b);
  });
@@ -390,6 +397,7 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
   var ncs=ITEMS.filter(function(x){return get(x.id).v==='nc'});
   o+='<h2>Riepilogo delle non conformità</h2>';
   o+=ncs.length?'<table><tr><th style="width:6%">N°</th><th>Non conformità</th><th>Azione correttiva e scadenza</th><th style="width:16%">Rif. Modulo RAC</th></tr>'+ncs.map(function(x){var st=get(x.id);return '<tr><td>'+x.n+'</td><td>'+E(x.t)+(st.note?'<div class="sm">Riscontro: '+E(st.note)+'</div>':'')+'</td><td>'+(st.az?E(st.az):'<i>da definire</i>')+'</td><td></td></tr>'}).join('')+'</table>':'<p>Nessuna non conformità rilevata.</p>';
+  o+='<h2>Note aggiuntive</h2><p class="sm" style="margin:0 0 4px">Non concorrono al calcolo di conformità e non conformità.</p><table><tr><td style="min-height:18mm;white-space:pre-wrap">'+(H.noteagg?E(H.noteagg):'<i>Nessuna nota.</i>')+'</td></tr></table>';
   o+='<table class="sig" style="margin-top:10px"><tr><th>Firma del compilatore</th><th>Firma del Responsabile del servizio</th></tr><tr><td></td><td></td></tr></table>';
   var d=document.getElementById('printout');if(!d){d=document.createElement('div');d.id='printout';document.body.appendChild(d)}
   d.innerHTML=o;
