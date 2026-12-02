@@ -325,6 +325,7 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
 (function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var AND=/Android/i.test(navigator.userAgent),ONE=IOS||AND;
  var MIC='🎤',STOP='■';
  Array.prototype.slice.call(document.querySelectorAll('textarea[data-k],#h-sito,#h-comp,#h-pres,#h-noteagg')).forEach(function(f){
   var w=document.createElement('div');w.className='dict';f.parentNode.insertBefore(w,f);w.appendChild(f);
@@ -332,8 +333,11 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
  });
  var info=document.getElementById('dictinfo');
  if(!SR){document.body.classList.add('nomic');if(info)info.textContent='Dettatura non disponibile in questo browser: usa il microfono della tastiera.';return}
- if(IOS&&info)info.textContent='Nei campi di testo tocca '+MIC+' e detta una frase: la dettatura si ferma da sola alla pausa (o tocca '+STOP+'). Per aggiungere testo tocca di nuovo '+MIC+'.';
+ if(ONE&&info)info.textContent='Nei campi di testo tocca '+MIC+' e detta una frase: la dettatura si ferma da sola alla pausa (o tocca '+STOP+'). Per aggiungere testo tocca di nuovo '+MIC+'.';
  var S=null;
+ // unisce i risultati evitando le ripetizioni (Chrome Android restituisce trascrizioni cumulative)
+ function norm(t){return t.toLowerCase().replace(/\s+/g,' ').trim()}
+ function merge(a,t){t=t.replace(/\s+/g,' ').trim();if(!t)return a;if(!a)return t;var na=norm(a),nt=norm(t);if(nt.indexOf(na)===0)return t;if(na.indexOf(nt)===0||na.slice(-nt.length)===nt)return a;return a+' '+t}
  function msg(t){var m=document.getElementById('msg');if(m)m.textContent=t}
  function write(s,t){
   var sep=s.base&&t&&!/\s$/.test(s.base)?' ':'';
@@ -352,9 +356,9 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
  function stopS(s){try{s.rec.stop()}catch(e){}setTimeout(function(){if(!s.done)kill(s)},1500)}
  function start(f,b){
   var s={f:f,b:b,base:f.value,last:'',done:false,rec:new SR()};S=s;
-  var r=s.rec;r.lang='it-IT';r.interimResults=true;r.continuous=!IOS;r.maxAlternatives=1;
+  var r=s.rec;r.lang='it-IT';r.interimResults=true;r.continuous=!ONE;r.maxAlternatives=1;
   r.onstart=function(){s.started=true};
-  r.onresult=function(ev){var fin='',tmp='';for(var i=0;i<ev.results.length;i++){var x=ev.results[i];if(x.isFinal)fin+=' '+x[0].transcript;else tmp+=' '+x[0].transcript}s.last=(fin+' '+tmp).replace(/\s+/g,' ').trim();write(s,s.last);clearTimeout(s.wd);s.wd=setTimeout(function(){if(!s.done)stopS(s)},IOS?4000:30000)};
+  r.onresult=function(ev){var acc='';for(var i=0;i<ev.results.length;i++)acc=merge(acc,ev.results[i][0].transcript);s.last=acc;write(s,s.last);clearTimeout(s.wd);s.wd=setTimeout(function(){if(!s.done)stopS(s)},ONE?4000:30000)};
   r.onerror=function(ev){var e=ev.error;kill(s,e==='not-allowed'||e==='service-not-allowed'?'Accesso al microfono negato: consentilo nelle impostazioni (Impostazioni › Safari › Microfono).':e==='no-speech'?'Nessuna voce rilevata: riprova.':e==='aborted'?null:'Dettatura interrotta ('+e+').')};
   r.onend=function(){finish(s)};
   b.classList.add('rec');b.setAttribute('aria-pressed','true');b.textContent=STOP;msg('Dettatura attiva: parla, poi tocca '+STOP+' per terminare.');
