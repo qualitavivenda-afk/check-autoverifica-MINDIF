@@ -73,6 +73,25 @@ details.sec>summary small{font-weight:600;color:var(--mut);white-space:nowrap}
 .mic.rec{background:var(--nc);border-color:var(--nc);color:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(180,35,24,.5)}70%{box-shadow:0 0 0 10px rgba(180,35,24,0)}100%{box-shadow:0 0 0 0 rgba(180,35,24,0)}}
 .nomic .mic{display:none}
+#printout{display:none}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff!important;color:#000!important;font:10pt/1.35 Arial,Helvetica,sans-serif}
+ .wrap,#lb,#fallback{display:none!important}
+ #printout h1{font-size:15pt;margin:0 0 4px}
+ #printout h2{font-size:11pt;margin:12px 0 4px;color:#1f4e8c;break-after:avoid}
+ #printout{display:block;width:100%;max-width:186mm}
+ #printout table{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:6px}
+ #printout td{overflow-wrap:anywhere}
+ #printout th,#printout td{border:1px solid #999;padding:3px 5px;vertical-align:top;text-align:left}
+ #printout th{background:#e6edf6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printout tr{break-inside:avoid}
+ #printout .e{font-weight:700;white-space:nowrap;text-align:center}
+ #printout .eC{color:#18794e}#printout .eNC{color:#b42318}#printout .eNA{color:#475467}
+ #printout .ph img{width:30mm;height:30mm;object-fit:cover;margin:2px 2px 0 0;border:1px solid #ccc}
+ #printout .sm{font-size:8.5pt;color:#444}
+ #printout .sig td{height:16mm}
+}
 </style>
 </head>
 <body>
@@ -101,11 +120,12 @@ details.sec>summary small{font-weight:600;color:var(--mut);white-space:nowrap}
  <div id="sumtxt" class="note" style="margin-top:6px"></div>
  <ol class="nclist" id="nclist"></ol>
  <div class="row">
-  <button class="btn" id="copy">Copia riepilogo</button>
+  <button class="btn" id="pdf">Salva PDF</button>
+  <button class="btn sec2" id="copy">Copia riepilogo</button>
   <button class="btn danger" id="reset">Azzera compilazione</button>
  </div>
  <div class="note" id="msg" style="margin-top:6px"></div>
- <div class="note" style="margin-top:6px">La compilazione e le foto restano salvate solo in questo browser; le foto non sono incluse nel riepilogo copiato (solo il numero). Per conservarla o inviarla, usa «Copia riepilogo». Le non conformità vanno gestite con il Modulo RAC.</div>
+ <div class="note" style="margin-top:6px">La compilazione e le foto restano salvate solo in questo browser. Per conservarla o inviarla usa «Salva PDF», che include esiti, note, azioni e foto (su iPhone: Condividi › Salva su File; su PC/Android: destinazione «Salva come PDF»). «Copia riepilogo» copia solo il testo. Le non conformità vanno gestite con il Modulo RAC.</div>
 </div>
 </div>
 
@@ -341,6 +361,51 @@ idbOpen(function(){idbAll(function(){renderAllPh()})});
   if(S)kill(S,'');
   start(f,b);
  });
+})();
+</script>
+<script>
+// ---- Salva PDF (stampa del report) ----
+(function(){
+ function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ var LBL={ok:['C','eC'],nc:['NC','eNC'],na:['N.A.','eNA'],'':['–','']};
+ function dataIt(d){if(!d)return 'n.d.';var p=d.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
+ function build(){
+  var H=ST.h,c={ok:0,nc:0,na:0,td:0};ITEMS.forEach(function(x){c[get(x.id).v||'td']++});
+  var ap=c.ok+c.nc,pct=ap?Math.round(c.ok/ap*100)+'%':'–';
+  var o='<h1>'+E(document.querySelector('h1').textContent)+'</h1>';
+  o+='<table><tr><th style="width:18%">Sito / Ente fruitore</th><td>'+E(H.sito)+'</td><th style="width:14%">Data verifica</th><td style="width:16%">'+E(dataIt(H.data||document.getElementById('h-data').value))+'</td></tr>';
+  o+='<tr><th>Compilatore</th><td>'+E(H.comp)+'</td><th>Presenti</th><td>'+E(H.pres)+'</td></tr></table>';
+  o+='<table><tr><th>Conformi</th><th>Non conformi</th><th>N.A.</th><th>Da compilare</th><th>Indice di conformità</th><th>Foto</th></tr><tr><td>'+c.ok+'</td><td>'+c.nc+'</td><td>'+c.na+'</td><td>'+c.td+'</td><td>'+pct+'</td><td>'+phTot()+'</td></tr></table>';
+  DATA.forEach(function(s){
+   o+='<h2>'+E(s.t)+'</h2><table><tr><th style="width:6%">N°</th><th style="width:44%">Requisito</th><th style="width:8%">Esito</th><th>Note, azione correttiva, foto</th></tr>';
+   ITEMS.filter(function(x){return x.sec===s.t}).forEach(function(x){
+    var st=get(x.id),l=LBL[st.v||''],ph=(PH[x.id]||[]).slice().sort(function(a,b){return a.ts-b.ts});
+    var n='';if(st.note)n+='<div>'+E(st.note)+'</div>';
+    if(st.v==='nc')n+='<div><b>Azione:</b> '+(st.az?E(st.az):'<i>da definire</i>')+'</div>';
+    if(ph.length)n+='<div class="ph">'+ph.map(function(p){return '<img src="'+p.data+'" alt="">'}).join('')+'</div>';
+    o+='<tr><td>'+x.n+'</td><td>'+E(x.t)+'<div class="sm">Evidenza: '+E(x.ev)+'</div></td><td class="e '+l[1]+'">'+l[0]+'</td><td>'+n+'</td></tr>';
+   });
+   o+='</table>';
+  });
+  var ncs=ITEMS.filter(function(x){return get(x.id).v==='nc'});
+  o+='<h2>Riepilogo delle non conformità</h2>';
+  o+=ncs.length?'<table><tr><th style="width:6%">N°</th><th>Non conformità</th><th>Azione correttiva e scadenza</th><th style="width:16%">Rif. Modulo RAC</th></tr>'+ncs.map(function(x){var st=get(x.id);return '<tr><td>'+x.n+'</td><td>'+E(x.t)+(st.note?'<div class="sm">Riscontro: '+E(st.note)+'</div>':'')+'</td><td>'+(st.az?E(st.az):'<i>da definire</i>')+'</td><td></td></tr>'}).join('')+'</table>':'<p>Nessuna non conformità rilevata.</p>';
+  o+='<table class="sig" style="margin-top:10px"><tr><th>Firma del compilatore</th><th>Firma del Responsabile del servizio</th></tr><tr><td></td><td></td></tr></table>';
+  var d=document.getElementById('printout');if(!d){d=document.createElement('div');d.id='printout';document.body.appendChild(d)}
+  d.innerHTML=o;
+  return H;
+ }
+ var oldTitle=document.title;
+ document.getElementById('pdf').addEventListener('click',function(){
+  var H=build();
+  var nome=('Checklist_Difesa_'+(H.sito||'sito')+'_'+(H.data||document.getElementById('h-data').value||'')).replace(/[^\w\-]+/g,'_');
+  document.title=nome;
+  var imgs=document.querySelectorAll('#printout img'),k=imgs.length;
+  function go(){setTimeout(function(){window.print()},50)}
+  if(!k)return go();
+  var n=0;Array.prototype.forEach.call(imgs,function(im){if(im.complete){if(++n===k)go()}else{im.onload=im.onerror=function(){if(++n===k)go()}}});
+ });
+ window.addEventListener('afterprint',function(){document.title=oldTitle});
 })();
 </script>
 </body>
